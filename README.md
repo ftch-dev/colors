@@ -3,6 +3,8 @@
 `colors` is a small Compose Multiplatform library with moving gradients: a button and a modifier. They follow
 the pointer and run on Android, iOS, desktop and the web.
 
+![The six palettes](docs/palettes.png)
+
 ```kotlin
 GradientButton("Continue", onClick = { save() })
 ```
