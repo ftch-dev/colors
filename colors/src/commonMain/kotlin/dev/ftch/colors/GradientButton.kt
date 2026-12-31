@@ -3,6 +3,7 @@ package dev.ftch.colors
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -21,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
@@ -104,6 +106,7 @@ public fun GradientButton(
             }
             .then(if (isKeyboardFocused) Modifier.focusRing(palette.focusColor, shape) else Modifier)
             .gradient(palette, shape, enabled)
+            .border(1.dp, EdgeBrush, shape)
             .clickable(source, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(contentPadding),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -112,6 +115,7 @@ public fun GradientButton(
     )
 }
 
+/** The default values of [GradientButton]. */
 public object GradientButtonDefaults {
     public val Shape: Shape = RoundedCornerShape(10.dp)
 
@@ -129,6 +133,12 @@ private fun Modifier.focusRing(color: Color, shape: Shape) = drawBehind {
         drawOutline(shape.createOutline(size, layoutDirection, this), color, style = Stroke(2.dp.toPx()))
     }
 }
+
+private val EdgeBrush = Brush.verticalGradient(
+    0f to Color.White.copy(alpha = 0.42f),
+    0.5f to Color.White.copy(alpha = 0.1f),
+    1f to Color.Black.copy(alpha = 0.08f),
+)
 
 private const val PRESSED_SCALE = 0.97f
 private const val DISABLED_ALPHA = 0.7f

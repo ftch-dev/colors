@@ -17,16 +17,14 @@ import androidx.compose.ui.draw.CacheDrawModifierNode
 import androidx.compose.ui.draw.CacheDrawScope
 import androidx.compose.ui.draw.DrawResult
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.addOutline
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.isOutOfBounds
 import androidx.compose.ui.layout.registerOnLayoutRectChanged
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DelegatingNode
@@ -42,25 +40,21 @@ import kotlinx.coroutines.launch
 
 internal data class GradientElement(
     private val palette: Palette,
-    private val shape: Shape,
     private val enabled: Boolean,
 ) : ModifierNodeElement<GradientNode>() {
-    override fun create() = GradientNode(palette, shape, enabled)
+    override fun create() = GradientNode(palette, enabled)
 
-    override fun update(node: GradientNode) = node.update(palette, shape, enabled)
+    override fun update(node: GradientNode) = node.update(palette, enabled)
 
     override fun InspectorInfo.inspectableProperties() {
         name = "gradient"
         properties["palette"] = palette
-        properties["shape"] = shape
         properties["enabled"] = enabled
     }
 }
 
-/** Follows the pointer, runs the animations, and draws them with a [GradientRenderer]. */
 internal class GradientNode(
     private var palette: Palette,
-    private var shape: Shape,
     enabled: Boolean,
 ) : DelegatingNode(), PointerInputModifierNode {
     private var enabled by mutableStateOf(enabled)
@@ -88,6 +82,7 @@ internal class GradientNode(
             // A node can come back after it was detached, for example in a lazy list.
             hover.snapTo(0f)
             press.snapTo(0f)
+            rippleTime.snapTo(GradientRenderer.RIPPLE_SECONDS)
             snapshotFlow { enabled }.collectLatest { saturation.animateTo(if (it) 1f else 0f) }
         }
     }
@@ -97,19 +92,19 @@ internal class GradientNode(
         visibilityHandle = null
     }
 
-    fun update(palette: Palette, shape: Shape, enabled: Boolean) {
+    fun update(palette: Palette, enabled: Boolean) {
         this.palette = palette
-        this.shape = shape
         this.enabled = enabled
         if (!enabled) onCancelPointerInput()
         drawing.invalidateDrawCache()
     }
 
     override fun onPointerEvent(pointerEvent: PointerEvent, pass: PointerEventPass, bounds: IntSize) {
-        if (!enabled || pass != PointerEventPass.Main) return
+        if (!enabled || pass != PointerEventPass.Final) return
         val change = pointerEvent.changes.first()
         when (pointerEvent.type) {
-            PointerEventType.Enter, PointerEventType.Move -> follow(change.position)
+            PointerEventType.Enter, PointerEventType.Move ->
+                if (change.isConsumed) onCancelPointerInput() else follow(change.position)
             PointerEventType.Press -> {
                 follow(change.position)
                 press.launchTo(1f)
@@ -117,7 +112,8 @@ internal class GradientNode(
             }
             PointerEventType.Release -> {
                 press.launchTo(0f)
-                if (change.type == PointerType.Touch) hover.launchTo(0f)
+                val isAway = change.type != PointerType.Mouse || change.isOutOfBounds(bounds, Size.Zero)
+                if (isAway) hover.launchTo(0f)
             }
             PointerEventType.Exit -> hover.launchTo(0f)
         }
@@ -132,9 +128,9 @@ internal class GradientNode(
         coroutineScope.launch {
             // Without this, the light would fly in from where the last pointer left.
             if (hover.value == 0f) pointer.snapTo(position)
-            hover.launchTo(1f)
             pointer.animateTo(position, PointerSpring)
         }
+        hover.launchTo(1f)
     }
 
     private fun startRipple(position: Offset) {
@@ -162,8 +158,6 @@ internal class GradientNode(
     private fun CacheDrawScope.cacheDrawing(): DrawResult {
         if (size.isEmpty()) return onDrawBehind {}
         val renderer = GradientRenderer(size, density)
-        val path = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@cacheDrawing)) }
-        val colorMatrix = ColorMatrix()
         return onDrawBehind {
             val frame = GradientFrame(
                 time = time,
@@ -174,15 +168,13 @@ internal class GradientNode(
                 rippleCenter = rippleCenter,
                 rippleTime = rippleTime.value,
             )
-            colorMatrix.setToSaturation(saturation.value)
-            clipPath(path) {
-                with(renderer) { draw(palette.ramp, frame, ColorFilter.colorMatrix(colorMatrix)) }
-            }
+            val colorMatrix = ColorMatrix().apply { setToSaturation(saturation.value) }
+            with(renderer) { draw(palette.ramp, frame, ColorFilter.colorMatrix(colorMatrix)) }
         }
     }
 
     private fun Animatable<Float, AnimationVector1D>.launchTo(target: Float) {
-        if (isAttached && targetValue != target) coroutineScope.launch { animateTo(target) }
+        if (isAttached) coroutineScope.launch { if (targetValue != target) animateTo(target) }
     }
 
     private companion object {

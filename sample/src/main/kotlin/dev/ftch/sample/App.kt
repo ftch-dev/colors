@@ -49,7 +49,7 @@ fun App() {
             verticalArrangement = Arrangement.spacedBy(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            BasicText("Good colors, one line of code", style = TitleStyle)
+            BasicText("colors", style = TitleStyle)
             BasicText("Clicks: $clicks", style = HintStyle)
         }
         GradientButton("Continue", onClick = { clicks++ }, modifier = Modifier.width(240.dp), palette = palette)

@@ -37,13 +37,6 @@ val Harbor = Palette(0xFF2C7DFF, 0xFF2CE0C8, 0xFFE6FBD0)
 - The keyboard shows a focus ring.
 - The gradient stands still if the system asks for less motion. Java can't read that setting on macOS and Windows.
 
-## Project structure
-
-| Folder | Content |
-| --- | --- |
-| `colors` | The library. Its public API is in `dev.ftch.colors`, everything else in `dev.ftch.colors.internal`. |
-| `sample` | A desktop app that uses it. |
-
 ## Development
 
 It needs Java 17 or newer.

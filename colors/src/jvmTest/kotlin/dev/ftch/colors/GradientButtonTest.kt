@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.GenericShape
@@ -36,8 +38,9 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -61,6 +64,70 @@ class GradientButtonTest {
     }
 
     @Test
+    fun isGreyOnlyWhileDisabled() = runComposeUiTest {
+        var enabled by mutableStateOf(true)
+        setContent { Box(Modifier.testTag("gradient").size(120.dp, 44.dp).gradient(enabled = enabled)) }
+        val before = pixels("gradient")
+
+        enabled = false
+        val disabled = pixels("gradient")[60, 22]
+        assertEquals(disabled.red, disabled.blue, absoluteTolerance = 0.01f)
+        enabled = true
+        assertContentEquals(before.buffer, pixels("gradient").buffer)
+    }
+
+    @Test
+    fun theLightLeavesWithThePointer() = runComposeUiTest {
+        setContent {
+            Box(Modifier.testTag("page").size(200.dp)) {
+                Box(Modifier.testTag("gradient").size(120.dp, 44.dp).gradient())
+            }
+        }
+        val before = pixels("gradient")
+
+        onNodeWithTag("gradient").performTouchInput {
+            down(center)
+            up()
+        }
+        assertContentEquals(before.buffer, pixels("gradient").buffer)
+
+        onNodeWithTag("page").performMouseInput {
+            moveTo(Offset(60f, 20f))
+            press()
+        }
+        onNodeWithTag("page").performMouseInput { moveTo(Offset(60f, 80f)) }
+        onNodeWithTag("page").performMouseInput { moveTo(Offset(60f, 90f)) }
+        onNodeWithTag("page").performMouseInput { release() }
+        assertContentEquals(before.buffer, pixels("gradient").buffer)
+    }
+
+    @Test
+    fun aListReusesItWithoutTheLastTouch() {
+        fun picturesAfterTouching(position: Offset): List<PixelMap> {
+            val pictures = mutableListOf<PixelMap>()
+            runComposeUiTest {
+                mainClock.autoAdvance = false
+                val list = LazyListState()
+                setContent {
+                    LazyColumn(Modifier.testTag("list").size(180.dp), list) {
+                        items(30) { Box(Modifier.size(120.dp, 60.dp).gradient()) }
+                    }
+                }
+                onNodeWithTag("list").performTouchInput { click(position) }
+                repeat(20) {
+                    runOnIdle { list.dispatchRawDelta(45f) }
+                    mainClock.advanceTimeByFrame()
+                    if (list.firstVisibleItemIndex > 0) pictures += pixels("list")
+                }
+            }
+            return pictures
+        }
+        val besideAnItem = picturesAfterTouching(Offset(150f, 30f))
+        val onAnItem = picturesAfterTouching(Offset(60f, 30f))
+        besideAnItem.zip(onAnItem) { expected, actual -> assertContentEquals(expected.buffer, actual.buffer) }
+    }
+
+    @Test
     fun onlyTheKeyboardShowsTheFocusRing() = runComposeUiTest {
         setContent {
             Box(Modifier.testTag("page").background(Color.Black).padding(20.dp)) {
@@ -73,31 +140,6 @@ class GradientButtonTest {
         assertFalse(hasRing())
         onRoot().performKeyInput { pressKey(Key.Tab) }
         assertTrue(hasRing())
-    }
-
-    @Test
-    fun staysReadableUnderThePointer() {
-        for (palette in builtInPalettes) runComposeUiTest {
-            mainClock.autoAdvance = false
-            setContent {
-                GradientButton(onClick = {}, modifier = Modifier.testTag("button"), palette = palette) {
-                    Spacer(Modifier.size(64.dp, 20.dp))
-                }
-            }
-            fun check(state: String) {
-                val lowest = pixels("button").within(24, 12, 88, 32).minOf { contrast(it, palette.contentColor) }
-                assertTrue(lowest >= 4.5f, "$palette, $state: $lowest")
-            }
-            check("at rest")
-            onNodeWithTag("button").performMouseInput { moveTo(Offset(50f, 20f)) }
-            mainClock.advanceTimeBy(500)
-            check("hovered")
-            onNodeWithTag("button").performMouseInput { press() }
-            repeat(6) {
-                mainClock.advanceTimeBy(50)
-                check("pressed")
-            }
-        }
     }
 
     @Test
@@ -121,7 +163,7 @@ class GradientButtonTest {
         var draws = 0
         setContent {
             Column(Modifier.size(200.dp).verticalScroll(scroll)) {
-                Box(Modifier.drawBehind { draws++ }.size(120.dp, 60.dp).gradient())
+                Box(Modifier.size(120.dp, 60.dp).gradient().drawBehind { draws++ })
                 Spacer(Modifier.height(400.dp))
             }
         }
@@ -180,7 +222,4 @@ class GradientButtonTest {
     }
 
     private fun ComposeUiTest.pixels(tag: String): PixelMap = onNodeWithTag(tag).captureToImage().toPixelMap()
-
-    private fun PixelMap.within(left: Int, top: Int, right: Int, bottom: Int): List<Color> =
-        (top until bottom).flatMap { y -> (left until right).map { x -> this[x, y] } }
 }

@@ -1,12 +1,9 @@
 package dev.ftch.colors
 
-import androidx.compose.foundation.border
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.unit.dp
 import dev.ftch.colors.internal.GradientElement
 
 /**
@@ -18,7 +15,7 @@ import dev.ftch.colors.internal.GradientElement
  * ```
  *
  * @param palette the colors of the gradient.
- * @param shape the shape of the gradient. The content isn't clipped to it.
+ * @param shape the shape that the gradient and the content are clipped to.
  * @param enabled whether the gradient has its colors, moves and follows the pointer.
  */
 public fun Modifier.gradient(
@@ -26,11 +23,5 @@ public fun Modifier.gradient(
     shape: Shape = RectangleShape,
     enabled: Boolean = true,
 ): Modifier = this
-    .then(GradientElement(palette, shape, enabled))
-    .border(1.dp, EdgeBrush, shape)
-
-private val EdgeBrush = Brush.verticalGradient(
-    0f to Color.White.copy(alpha = 0.42f),
-    0.5f to Color.White.copy(alpha = 0.1f),
-    1f to Color.Black.copy(alpha = 0.08f),
-)
+    .clip(shape)
+    .then(GradientElement(palette, enabled))

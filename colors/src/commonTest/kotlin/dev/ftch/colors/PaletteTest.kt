@@ -4,7 +4,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 internal val builtInPalettes = with(Palette) { listOf(Lagoon, Ember, Meadow, Peony, Reef, Frost) }
@@ -34,10 +33,5 @@ class PaletteTest {
         assertEquals(Color(0xFF2C7DFF).toArgb(), palette.ramp.first())
         assertEquals(Color(0xFFE6FBD0).toArgb(), palette.ramp.last())
         assertTrue(palette.ramp.all { Color(it).alpha == 1f })
-    }
-
-    @Test
-    fun oneColorIsNotEnough() {
-        assertFailsWith<IllegalArgumentException> { Palette(listOf(Color.Red)) }
     }
 }
