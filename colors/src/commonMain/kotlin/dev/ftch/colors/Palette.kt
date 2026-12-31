@@ -69,7 +69,7 @@ public class Palette(colors: List<Color>) {
         /** Teal, mint, sand, coral. */
         public val Reef: Palette = Palette(0xFF17B8B0, 0xFF6FE0B4, 0xFFFFDC8C, 0xFFFF7D5C)
 
-        /** Steel, silver and white. */
+        /** Steel, silver, white. */
         public val Frost: Palette = Palette(0xFF8A95A5, 0xFFBCC6D2, 0xFFE6EBF0, 0xFFFFFFFF)
 
         public val Default: Palette = Lagoon
