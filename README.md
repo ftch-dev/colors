@@ -55,3 +55,7 @@ It needs Java 17 or newer.
 ./gradlew :sample:run
 ./gradlew :colors:jvmTest
 ```
+
+## License
+
+[Apache 2.0](LICENSE)
