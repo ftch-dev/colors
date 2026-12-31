@@ -1,8 +1,13 @@
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -147,4 +152,34 @@ fun releaseAndPullRequest(look: Look): Image {
         page.picture(app, left, 62f)
     }
     return page.draw()
+}
+
+/** All palettes in all looks, on buttons that are as wide as their label asks for. */
+fun paletteSheet(): Image {
+    val palettes = listOf(
+        "Lagoon" to Palette.Lagoon,
+        "Ember" to Palette.Ember,
+        "Meadow" to Palette.Meadow,
+        "Peony" to Palette.Peony,
+        "Reef" to Palette.Reef,
+        "Frost" to Palette.Frost,
+    )
+    return Film(1100, 80 + palettes.size * 64, SCALE) {
+        Column(
+            Modifier.fillMaxSize().background(Dark).padding(48.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            for ((name, palette) in palettes) {
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val style = TextStyle(color = Color(0xFF8F8F8F), fontFamily = Geist, fontSize = 13.sp)
+                    BasicText(name, Modifier.width(76.dp), style = style)
+                    for (look in Look.entries) for (label in listOf("Continue", "Create account")) {
+                        GradientButton({}, palette = palette, look = look) {
+                            Text(label, style = TextStyle(fontFamily = Geist))
+                        }
+                    }
+                }
+            }
+        }
+    }.use { it.run(2.2f) }
 }

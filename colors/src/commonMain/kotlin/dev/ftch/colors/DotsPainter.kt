@@ -131,7 +131,10 @@ internal class DotsPainter : Painter {
         val acrossY = awayY / (label.height / 2 + stage.dp(3f))
         val across = sqrt(acrossX * acrossX + acrossY * acrossY)
         val beyond = sqrt(awayX * awayX + awayY * awayY) * (1f - 1f / max(across, 1f))
-        return beside * smooth(beyond / stage.dp(lerp(24f, 14f, hovered)))
+        // A button that is hardly wider than its label still gets a full column at its ends.
+        val free = max(1f, min(label.left, stage.size.width - label.right))
+        val fade = min(stage.dp(lerp(24f, 14f, hovered)), free * lerp(0.55f, 0.4f, hovered))
+        return beside * smooth(beyond / fade)
     }
 
     override fun DrawScope.paint(stage: Stage) {

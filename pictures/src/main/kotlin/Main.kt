@@ -8,6 +8,7 @@ fun main(args: Array<String>) {
     val folder = File(args.first())
     val ffmpeg = args.drop(1)
     comparison().save(File(folder, "looks-a-b-c.png"))
+    paletteSheet().save(File(folder, "palettes.png"))
     Look.entries.forEachIndexed { index, look ->
         val name = "${"abc"[index]}-${look.name.lowercase()}"
         stateSheet(look).save(File(folder, "$name-states.png"))

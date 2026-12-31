@@ -52,7 +52,7 @@ public fun GradientButton(
     palette: Palette = Palette.Default,
     look: Look = Look.Flow,
     shape: Shape = DefaultShape,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+    contentPadding: PaddingValues = PaddingValues(horizontal = 24.dp, vertical = 10.dp),
     interactionSource: MutableInteractionSource? = null,
     content: @Composable GradientButtonScope.() -> Unit,
 ) {
