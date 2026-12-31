@@ -32,7 +32,7 @@ jobs:
           java-version: 17
           cache: ${{ github.event_name == 'pull_request' && 'gradle' || '' }} # A release builds without it.
 
-      - uses: ftch-dev/publish@v1
+      - uses: ftch-dev/publish@comment-template
         with:
           org: ftch
           args: |
