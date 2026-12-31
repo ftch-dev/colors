@@ -7,19 +7,14 @@ iOS, desktop and the web.
 
 ## Why it exists
 
-You can see what ftch.dev does without a library of your own, and without an account. Add the release to an app,
-switch to a pull request with other colors, and go back:
+You can see what ftch.dev does without a library of your own, and without an account:
 
 ```sh
 ftch add @ftch/colors
-ftch add @ftch/colors:pr-2
-ftch add @ftch/colors
 ```
 
-The page `ftch.dev/try` shows these steps with pictures, and a daily test runs them against the real service.
-
-> [!NOTE]
-> Nothing is published yet. The package, the page and the daily test come with the first release of ftch.
+The page `ftch.dev/try` goes on from there with pictures: switch to a pull request with other colors, and back to
+the release. A daily test runs the same steps against the real service.
 
 ## The library
 
