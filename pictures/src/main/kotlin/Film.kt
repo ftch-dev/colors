@@ -8,8 +8,11 @@ import androidx.compose.ui.input.pointer.PointerButton
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.unit.Density
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import java.io.File
@@ -18,6 +21,12 @@ import java.io.File
 @OptIn(ExperimentalCoroutinesApi::class, androidx.compose.ui.InternalComposeUiApi::class)
 class Film(width: Int, height: Int, scale: Float, content: @Composable () -> Unit) : AutoCloseable {
     private val dispatcher = StandardTestDispatcher()
+
+    init {
+        // Compose has no clock of its own for delays. With the property set in the build file, this one counts.
+        Dispatchers.setMain(dispatcher)
+    }
+
     private val scene = ImageComposeScene(
         width = (width * scale).toInt(),
         height = (height * scale).toInt(),
@@ -32,7 +41,7 @@ class Film(width: Int, height: Int, scale: Float, content: @Composable () -> Uni
     /** Lets one frame of 60 a second go by and returns it. */
     fun frame(): Image {
         nanos += FRAME
-        dispatcher.scheduler.advanceTimeBy(FRAME / 1_000_000)
+        dispatcher.scheduler.advanceTimeBy(nanos / 1_000_000 - dispatcher.scheduler.currentTime)
         dispatcher.scheduler.runCurrent()
         val image = scene.render(nanos)
         dispatcher.scheduler.runCurrent()
@@ -76,7 +85,10 @@ class Film(width: Int, height: Int, scale: Float, content: @Composable () -> Uni
         )
     }
 
-    override fun close() = scene.close()
+    override fun close() {
+        scene.close()
+        Dispatchers.resetMain()
+    }
 
     private companion object {
         const val FRAME = 16_666_667L

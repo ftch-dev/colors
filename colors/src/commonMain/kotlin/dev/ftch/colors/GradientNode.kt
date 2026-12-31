@@ -106,9 +106,10 @@ internal class GradientNode(
     override val shouldAutoInvalidate: Boolean get() = false
 
     override fun onAttach() {
-        visibility = registerOnLayoutRectChanged(throttleMillis = 0, debounceMillis = 64) { bounds ->
+        visibility = registerOnLayoutRectChanged(throttleMillis = 0, debounceMillis = 0) { bounds ->
+            val wasVisible = isVisible
             isVisible = bounds.fractionVisibleInWindow() > 0f
-            if (isVisible) wake()
+            if (isVisible && !wasVisible) wake()
         }
         listen()
         wake()

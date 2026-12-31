@@ -6,7 +6,7 @@ plugins {
 
 dependencies {
     implementation(project(":colors"))
-    implementation(libs.compose.foundation)
+    implementation(compose.desktop.currentOs)
 }
 
 compose.desktop.application {

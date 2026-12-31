@@ -7,7 +7,7 @@ plugins {
 dependencies {
     implementation(project(":colors"))
     implementation(project(":sample"))
-    implementation(libs.compose.foundation)
+    implementation(compose.desktop.currentOs)
     implementation(libs.coroutines.test)
 }
 
@@ -16,6 +16,6 @@ tasks.register<JavaExec>("draw") {
     description = "Draws the pictures of the README without opening a window."
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass = "MainKt"
-    jvmArgs("-Djava.awt.headless=true")
+    jvmArgs("-Djava.awt.headless=true", "-Dkotlinx.coroutines.main.delay=true")
     workingDir = rootDir
 }

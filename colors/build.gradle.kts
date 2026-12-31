@@ -6,6 +6,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.compose)
     alias(libs.plugins.android.library)
 }
 
@@ -50,7 +51,7 @@ kotlin {
             implementation(kotlin("stdlib", libs.versions.kotlin.get()))
         }
         jvmTest.dependencies {
-            implementation(libs.compose.ui)
+            implementation(compose.desktop.currentOs)
             implementation(libs.coroutines.test)
         }
 
@@ -60,4 +61,9 @@ kotlin {
         iosMain.get().dependsOn(skikoMain)
         wasmJsMain.get().dependsOn(skikoMain)
     }
+}
+
+tasks.withType<Test>().configureEach {
+    systemProperty("java.awt.headless", "true")
+    systemProperty("kotlinx.coroutines.main.delay", "true")
 }

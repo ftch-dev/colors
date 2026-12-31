@@ -73,7 +73,7 @@ public class Palette(colors: List<Color>) {
 
         /** Two shores: teal and coral, with pale sand between them. */
         public val Reef: Palette =
-            Palette(0xFF17B8B0, 0xFF8FE3D0, 0xFFFBE8C8, 0xFFFF8562)
+            Palette(0xFF17B8B0, 0xFF9DE8C4, 0xFFFFE9BC, 0xFFFF8562)
 
         /** Almost no color: steel, silver, white. */
         public val Frost: Palette =
