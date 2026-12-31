@@ -1,0 +1,39 @@
+# A version tag publishes, and a pull request gets a preview.
+# The button "Run workflow" on GitHub only shows what a tag would publish.
+# Made by ftch ci: only this file may publish, so keep its name.
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - "v*"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: write # For a comment about the preview.
+
+concurrency: # A newer push to a pull request stops the run for the older one.
+  group: ${{ github.workflow_ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: ftch-dev/publish@v1
+        with:
+          org: ftch
+          args: |
+            --module=:colors
+            --artifact=colors
