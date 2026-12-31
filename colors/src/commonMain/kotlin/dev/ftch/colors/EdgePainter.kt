@@ -1,8 +1,6 @@
 package dev.ftch.colors
 
 import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Paint
-import androidx.compose.ui.graphics.PaintingStyle
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -15,14 +13,13 @@ import kotlin.math.min
 /** A dark surface with the palette along its border. A light runs there slowly, and comes to the pointer. */
 internal class EdgePainter : Painter {
     private var step = 1f
+    private var line = 1f
     private lateinit var border: Texture
     private lateinit var sheen: Texture
     private lateinit var places: FloatArray
     private lateinit var depths: FloatArray
     private lateinit var rim: Outline
-    private val borderPaint = Paint().apply { style = PaintingStyle.Stroke }
-    private val sheenPaint = Paint()
-    private val grain by lazy(LazyThreadSafetyMode.NONE) { grainPaint(strength = 3) }
+    private val grain by lazy(LazyThreadSafetyMode.NONE) { grain(strength = 3) }
 
     override fun resize(stage: Stage) {
         val size = stage.size
@@ -38,9 +35,8 @@ internal class EdgePainter : Painter {
             places[index] = stage.contour.place
             depths[index] = max(0f, stage.contour.depth)
         }
-        val line = stage.dp(1.5f)
+        line = stage.dp(1.5f)
         rim = stage.outlineInside(line / 2)
-        borderPaint.strokeWidth = line
     }
 
     override fun step(stage: Stage, seconds: Float) {
@@ -73,8 +69,8 @@ internal class EdgePainter : Painter {
             val shine = hover * inwards * stage.nearPointer(x, y, stage.dp(64f)) * (0.36f + 0.12f * press)
             sheen.pixels[index] = color or (alphaOf(shine) shl 24)
         }
-        borderPaint.shader = border.shader(step)
-        sheenPaint.shader = sheen.shader(step)
+        border.update(step)
+        sheen.update(step)
     }
 
     private fun alphaOf(share: Float) = (share.coerceIn(0f, 1f) * 255f + 0.5f).toInt()
@@ -83,10 +79,10 @@ internal class EdgePainter : Painter {
         drawOutline(stage.outline, Ink)
         drawIntoCanvas { canvas ->
             if (stage.hover.value > 0.004f) {
-                canvas.drawOutline(stage.outline, sheenPaint)
-                canvas.drawOutline(stage.outline, grain)
+                sheen.draw(canvas, stage.outline)
+                grain.draw(canvas, stage.outline)
             }
-            canvas.drawOutline(rim, borderPaint)
+            border.draw(canvas, rim, line)
         }
     }
 }

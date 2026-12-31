@@ -3,7 +3,6 @@ package dev.ftch.colors
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -26,8 +25,7 @@ internal class FlowPainter : Painter {
     private lateinit var speedY: FloatArray
     private lateinit var rim: Outline
     private lateinit var rimBrush: Brush
-    private val paint = Paint()
-    private val grain by lazy(LazyThreadSafetyMode.NONE) { grainPaint(strength = 5) }
+    private val grain by lazy(LazyThreadSafetyMode.NONE) { grain(strength = 5) }
 
     override fun resize(stage: Stage) {
         val size = stage.size
@@ -103,13 +101,13 @@ internal class FlowPainter : Painter {
                 pixels[index] = stage.ramp.argbAt(tone)
             }
         }
-        paint.shader = texture.shader(step)
+        texture.update(step)
     }
 
     override fun DrawScope.paint(stage: Stage) {
         drawIntoCanvas { canvas ->
-            canvas.drawOutline(stage.outline, paint)
-            canvas.drawOutline(stage.outline, grain)
+            texture.draw(canvas, stage.outline)
+            grain.draw(canvas, stage.outline)
         }
         drawOutline(rim, rimBrush, style = Stroke(stage.dp(1f)))
     }
