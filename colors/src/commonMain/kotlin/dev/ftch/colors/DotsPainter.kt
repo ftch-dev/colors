@@ -74,10 +74,10 @@ internal class DotsPainter : Painter {
         val hover = stage.hover.value
         val press = stage.press.value
         // The pointer pushes the squares away, a press pulls them in.
-        val push = stage.dp(10f) * hover * (1f - 1.6f * press)
-        val reach = stage.dp(34f)
-        val glow = stage.dp(92f)
-        val ring = Ring(stage, speed = 250f, width = 20f, fading = 2.8f)
+        val push = stage.dp(8f) * hover * (1f - 1.6f * press)
+        val reach = stage.dp(30f)
+        val glow = stage.dp(56f)
+        val ring = Ring(stage, speed = 260f, width = 20f, fading = 2.8f)
         val largest = pitch * 0.88f
         for (index in 0 until count) {
             val homeX = homeX[index]
@@ -87,7 +87,9 @@ internal class DotsPainter : Painter {
             val squared = awayX * awayX + awayY * awayY
             val near = falloff(squared, reach)
             if (seconds > 0f) {
-                val part = push * sqrt(near / max(squared, 0.01f))
+                // The border holds the squares next to it, so none of them leaves the surface.
+                val most = ((room[index] - pitch) / stage.dp(14f)).coerceIn(0f, 1f)
+                val part = push * most * sqrt(near / max(squared, 0.01f))
                 swing(index, awayX * part, awayY * part, seconds)
             }
             val x = homeX + shiftX[index]
@@ -95,11 +97,11 @@ internal class DotsPainter : Painter {
             tones[index] = fold(silk(homeX / unit, homeY / unit, homeX / stage.size.width, stage.time))
 
             val slant = 1.05f * homeX / unit - 1.6f * homeY / unit
-            var light = 0.56f + 0.44f * wave(slant + 0.4f * stage.time)
+            var light = 0.66f + 0.34f * wave(slant + 0.4f * stage.time)
             light += (1f - light) * 0.7f * hover * falloff(squared, glow)
             light += 0.08f * wave(TURN * phases[index] + stage.time * (0.7f + phases[index]))
             light += (1f - light) * ring.at(homeX, homeY)
-            light *= 1f - 0.5f * near * hover * (1f - press.coerceIn(0f, 1f))
+            light *= 1f - 0.6f * near * hover * (1f - press.coerceIn(0f, 1f))
             val side = largest * (light * roomForLabel(stage, x, y, hover)).coerceIn(0f, 1f)
             sides[index] = min(side, room[index])
         }
@@ -120,16 +122,16 @@ internal class DotsPainter : Painter {
         val label = stage.label ?: return 1f
         val besideX = max(0f, max(label.left - x, x - label.right))
         val besideY = max(0f, max(label.top - y, y - label.bottom))
-        val beside = smooth((sqrt(besideX * besideX + besideY * besideY) - pitch * 0.5f) / stage.dp(9f))
+        val beside = smooth((sqrt(besideX * besideX + besideY * besideY) - pitch * 0.5f) / stage.dp(5f))
         if (beside == 0f) return 0f
 
         val awayX = x - label.center.x
         val awayY = y - label.center.y
-        val acrossX = awayX / (label.width / 2 + stage.dp(6f))
-        val acrossY = awayY / (label.height / 2 + stage.dp(6f))
+        val acrossX = awayX / (label.width / 2 + stage.dp(3f))
+        val acrossY = awayY / (label.height / 2 + stage.dp(3f))
         val across = sqrt(acrossX * acrossX + acrossY * acrossY)
         val beyond = sqrt(awayX * awayX + awayY * awayY) * (1f - 1f / max(across, 1f))
-        return beside * smooth(beyond / stage.dp(lerp(44f, 24f, hovered)))
+        return beside * smooth(beyond / stage.dp(lerp(24f, 14f, hovered)))
     }
 
     override fun DrawScope.paint(stage: Stage) {

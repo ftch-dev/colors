@@ -18,9 +18,9 @@ internal fun DrawScope.drawFocus(stage: Stage, color: Color) {
     )
 }
 
-/** The palette's deepest color, as dark or light as it takes for 3:1 against black and against white. */
+/** A color of the palette, as dark or light as it takes for 3:1 against black and against white. */
 internal fun focusColorOf(palette: Palette): Color {
-    val (_, greenRed, blueYellow) = oklabOf(palette.colors.first())
+    val (_, greenRed, blueYellow) = oklabOf(palette.colorAt(1 / 3f))
     var low = 0f
     var high = 1f
     repeat(12) {

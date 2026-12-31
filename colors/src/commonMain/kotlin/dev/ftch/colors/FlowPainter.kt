@@ -86,7 +86,7 @@ internal class FlowPainter : Painter {
         val pixels = texture.pixels
         val hover = stage.hover.value
         val press = stage.press.value
-        val ring = Ring(stage, speed = 280f, width = 34f, fading = 3f)
+        val ring = Ring(stage, speed = 280f, width = 40f, fading = 3.2f)
         for (row in 0 until texture.height) {
             for (column in 0 until columns) {
                 val index = row * columns + column
@@ -96,10 +96,10 @@ internal class FlowPainter : Painter {
                 val y = atY - shiftY[index]
                 var tone = fold(silk(x / unit, y / unit, x / stage.size.width, stage.time))
                 // Light gathers under the pointer, and a press pushes it down into the deep colors.
-                val near = stage.nearPointer(atX, atY, stage.dp(78f))
-                tone += (1f - tone) * 0.42f * near * hover
-                tone -= tone * 0.7f * near * press.coerceIn(0f, 1f)
-                tone += (1f - tone) * 0.55f * ring.at(atX, atY)
+                val near = stage.nearPointer(atX, atY, stage.dp(72f))
+                tone += (1f - tone) * 0.45f * near * hover
+                tone -= tone * 0.6f * near * press.coerceIn(0f, 1f)
+                tone += (1f - tone) * 0.45f * ring.at(atX, atY)
                 pixels[index] = stage.ramp.argbAt(tone)
             }
         }

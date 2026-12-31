@@ -30,6 +30,7 @@ import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.node.requireLayoutCoordinates
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.withFrameNanos
@@ -289,7 +290,8 @@ internal class GradientNode(
         }
         if (!changed) return
         stage.label = labelBounds
-        stage.resize(size, shape, this, layoutDirection)
+        // The draw scope has its density only while it draws.
+        stage.resize(size, shape, Density(density, fontScale), layoutDirection)
         painter.resize(stage)
         painter.step(stage, 0f)
         isLaidOut = true

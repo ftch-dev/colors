@@ -21,6 +21,7 @@ import org.jetbrains.skia.ColorType
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.ImageInfo
 import java.io.File
+import kotlin.math.roundToInt
 
 private const val WIDTH = 480
 private const val HEIGHT = 270
@@ -100,7 +101,7 @@ fun video(look: Look, palette: Palette, file: File, ffmpeg: List<String>, stills
                 it.frame().use { image ->
                     image.readPixels(bitmap, 0, 0)
                     stream.write(bitmap.readPixels()!!)
-                    stills.entries.firstOrNull { still -> (still.key * 60).toInt() == index }?.let { still -> image.save(still.value) }
+                    stills.entries.firstOrNull { still -> (still.key * 60).roundToInt() == index }?.let { still -> image.save(still.value) }
                 }
             }
         }

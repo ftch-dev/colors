@@ -58,19 +58,19 @@ internal class EdgePainter : Painter {
             val place = places[index]
             // Two lights run opposite each other, and both go out when the pointer brings its own.
             val running = 0.5f + 0.5f * wave(2f * TURN * (place - travel))
-            val near = stage.nearPointer(x, y, stage.dp(110f))
-            var light = lerp(0.26f + 0.64f * running * running, 0.3f + 0.7f * near, hover)
+            val near = stage.nearPointer(x, y, stage.dp(84f))
+            var light = lerp(0.26f + 0.64f * running * running, 0.4f + 0.6f * near, hover)
             if (pulseStrength > 0.01f) {
                 val apart = abs(place - pressedPlace).let { min(it, 1f - it) }
                 light += (1f - light) * pulseStrength * falloff((apart - pulse) * (apart - pulse), 0.16f)
             }
             light += (1f - light) * 0.35f * press
             var tone = fold(2f * place - 1.3f * travel)
-            tone += (1f - tone) * 0.5f * hover * stage.nearPointer(x, y, stage.dp(48f))
+            tone += (1f - tone) * 0.75f * hover * stage.nearPointer(x, y, stage.dp(50f))
             val color = stage.ramp.argbAt(tone) and 0xFFFFFF
             border.pixels[index] = color or (alphaOf(light) shl 24)
-            val inwards = falloff(depths[index] * depths[index], stage.dp(26f))
-            val shine = hover * inwards * stage.nearPointer(x, y, stage.dp(84f)) * (0.34f + 0.16f * press)
+            val inwards = falloff(depths[index] * depths[index], stage.dp(13f))
+            val shine = hover * inwards * stage.nearPointer(x, y, stage.dp(64f)) * (0.36f + 0.12f * press)
             sheen.pixels[index] = color or (alphaOf(shine) shl 24)
         }
         borderPaint.shader = border.shader(step)
