@@ -3,11 +3,10 @@ kotlin = "2.4.21"
 agp = "9.5.3"
 # The newest one that lets apps compile against Android 35 or 36: from 1.12 on, Compose asks for 37.
 compose = "1.11.1"
-coroutines = "1.10.2"
 
 [libraries]
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose" }
-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose" }
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }

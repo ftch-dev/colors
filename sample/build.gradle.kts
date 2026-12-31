@@ -10,5 +10,5 @@ dependencies {
 }
 
 compose.desktop.application {
-    mainClass = "MainKt"
+    mainClass = "dev.ftch.sample.MainKt"
 }

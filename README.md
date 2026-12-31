@@ -1,58 +1,54 @@
-# colors
+# playground
 
-Moving gradients for Compose Multiplatform: a button and a modifier. The colors drift into each other and
-follow the pointer.
+`colors` is a small Compose Multiplatform library with moving gradients: a button and a modifier. They follow
+the pointer and run on Android, iOS, desktop and the web.
 
 ```kotlin
-GradientButton(onClick = { save() }) {
-    Text("Continue")
+GradientButton("Continue", onClick = { save() })
+```
+
+## Usage
+
+A button with your own content, such as an icon:
+
+```kotlin
+GradientButton(onClick = { save() }, palette = Palette.Ember) {
+    Icon(Icons.Default.Check, contentDescription = null, tint = Palette.Ember.contentColor)
+    Text("Save", color = Palette.Ember.contentColor)
 }
 ```
 
-Any surface can have the same gradient:
+The same gradient on anything else:
 
 ```kotlin
-Box(Modifier.size(320.dp, 180.dp).gradient(Palette.Ember))
+Box(Modifier.size(320.dp, 180.dp).gradient(Palette.Reef, RoundedCornerShape(16.dp)))
 ```
 
-## Palettes
-
-`Lagoon`, `Ember`, `Meadow`, `Peony`, `Reef` and `Frost`:
+There are six palettes: `Lagoon`, `Ember`, `Meadow`, `Peony`, `Reef` and `Frost`. Your own takes two or more
+colors:
 
 ```kotlin
-GradientButton(onClick = {}, palette = Palette.Reef) {
-    Text("Continue")
-}
+val Harbor = Palette(0xFF2C7DFF, 0xFF2CE0C8, 0xFFE6FBD0)
 ```
 
-Your own one takes two or more colors:
+## Accessibility
 
-```kotlin
-val brand = Palette(0xFF17B8B0, 0xFFFFDC8C, 0xFFFF7D5C)
-```
+- Text has a contrast of at least 4.5:1 on all six palettes.
+- The keyboard shows a focus ring.
+- The gradient stands still if the system asks for less motion. Java can't read that setting on macOS and Windows.
 
-`Text` inside the button picks a color that is readable on the palette. For icons and other
-content, use `contentColor`.
+## Project structure
 
-## Good to know
+| Folder | Content |
+| --- | --- |
+| `colors` | The library. Its public API is in `dev.ftch.colors`, everything else in `dev.ftch.colors.internal`. |
+| `sample` | A desktop app that uses it. |
 
-- It is made for Android 7 (API 24) and newer, the desktop, iOS and the browser (Wasm).
-- It needs Compose Foundation and nothing else.
-- A frame only draws. Nothing is composed or laid out again.
-- It rests while nobody can see it.
-- It holds still if Android, iOS or the browser asks for less motion. Java can't read that setting on macOS and Windows.
+## Development
 
-## Try it
+It needs Java 17 or newer.
 
 ```sh
-./gradlew run
-```
-
-This opens the sample in a window. It needs Java 17 or newer.
-
-## Work on it
-
-```sh
+./gradlew :sample:run
 ./gradlew :colors:jvmTest
-./gradlew :pictures:draw --args="$PWD/build/pictures"
 ```

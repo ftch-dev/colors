@@ -1,6 +1,6 @@
-package dev.ftch.colors
+package dev.ftch.colors.internal
 
 @OptIn(ExperimentalWasmJsInterop::class)
 private fun prefersReducedMotion(): Boolean = js("window.matchMedia('(prefers-reduced-motion: reduce)').matches")
 
-internal actual fun systemReducesMotion(): Boolean = prefersReducedMotion()
+internal actual fun isReduceMotionEnabled(): Boolean = prefersReducedMotion()
