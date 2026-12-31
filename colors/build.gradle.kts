@@ -44,7 +44,7 @@ kotlin {
             api(libs.compose.foundation)
         }
         commonTest.dependencies {
-            implementation(kotlin("test"))
+            implementation(kotlin("test", libs.versions.kotlin.get()))
         }
         wasmJsMain.dependencies {
             // Unlike the JVM, WebAssembly needs the library of the compiler's own version.
