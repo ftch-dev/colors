@@ -21,7 +21,7 @@ class PaletteTest {
     @Test
     fun textIsReadableOnEveryMixedColor() {
         for ((name, palette) in allPalettes) {
-            val least = palette.ramp.leastContrastWith(palette.contentColor(Look.Flow))
+            val least = palette.ramp.leastContrastWith(palette.contentColor)
             assertTrue(least >= 4.5f, "$name has places with a contrast of only $least")
         }
     }

@@ -6,7 +6,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.asSkiaPath
 import androidx.compose.ui.graphics.skiaCanvas
-import org.jetbrains.skia.ClipMode
 import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ColorSpace
 import org.jetbrains.skia.ColorType
@@ -24,8 +23,8 @@ internal actual class Texture actual constructor(
     actual val pixels = IntArray(width * height)
     private val bytes = ByteArray(pixels.size * 4)
     private val info = ImageInfo(width, height, ColorType.BGRA_8888, ColorAlphaType.UNPREMUL, ColorSpace.sRGB)
-    private val area = PathCache()
-    private val free = PathCache()
+    private var outline: Outline? = null
+    private var path = Path()
     private var image: Image? = null
     private var scale = 1f
 
@@ -42,12 +41,15 @@ internal actual class Texture actual constructor(
         this.scale = scale
     }
 
-    actual fun draw(canvas: Canvas, outline: Outline, hole: Outline?) {
+    actual fun draw(canvas: Canvas, outline: Outline) {
         val image = image ?: return
+        if (outline !== this.outline) {
+            this.outline = outline
+            path = Path().apply { addOutline(outline) }
+        }
         val skia = canvas.skiaCanvas
         skia.save()
-        skia.clipPath(area.pathOf(outline).asSkiaPath(), ClipMode.INTERSECT, true)
-        if (hole != null) skia.clipPath(free.pathOf(hole).asSkiaPath(), ClipMode.DIFFERENCE, true)
+        skia.clipPath(path.asSkiaPath(), true)
         val source = Rect.makeWH(width.toFloat(), height.toFloat())
         if (repeats) {
             for (row in 0..(outline.bounds.bottom / height).toInt()) {
@@ -62,19 +64,5 @@ internal actual class Texture actual constructor(
             skia.drawImageRect(image, source, whole, SamplingMode.LINEAR, null, true)
         }
         skia.restore()
-    }
-
-    /** The path of the last outline, which is the same one for many frames. */
-    private class PathCache {
-        private var outline: Outline? = null
-        private var path = Path()
-
-        fun pathOf(outline: Outline): Path {
-            if (outline !== this.outline) {
-                this.outline = outline
-                path = Path().apply { addOutline(outline) }
-            }
-            return path
-        }
     }
 }

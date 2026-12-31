@@ -31,7 +31,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.ftch.colors.GradientButton
-import dev.ftch.colors.Look
 import dev.ftch.colors.Palette
 import dev.ftch.colors.gradient
 
@@ -45,9 +44,8 @@ private val Palettes =
     listOf(Palette.Lagoon, Palette.Ember, Palette.Meadow, Palette.Peony, Palette.Reef, Palette.Frost)
 
 @Composable
-fun App(startLook: Look = Look.Flow, startPalette: Palette = Palette.Default) {
+fun App(startPalette: Palette = Palette.Default) {
     var palette by remember { mutableStateOf(startPalette) }
-    var look by remember { mutableStateOf(startLook) }
     var presses by remember { mutableIntStateOf(0) }
 
     Column(
@@ -63,58 +61,40 @@ fun App(startLook: Look = Look.Flow, startPalette: Palette = Palette.Default) {
             color = Color(0xFFA1A1A1),
         )
         Spacer(Modifier.height(36.dp))
-        GradientButton(onClick = { presses++ }, modifier = Modifier.width(240.dp), palette = palette, look = look) {
+        GradientButton(onClick = { presses++ }, modifier = Modifier.width(240.dp), palette = palette) {
             Text("Continue", style = TextStyle(fontFamily = Geist))
         }
         Spacer(Modifier.height(44.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             for (choice in Palettes) {
-                Swatch(choice, look, isChosen = choice == palette) { palette = choice }
-            }
-        }
-        Spacer(Modifier.height(20.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            for (choice in Look.entries) {
-                Label(
-                    text = choice.name,
-                    size = 13,
-                    weight = FontWeight.Medium,
-                    color = if (choice == look) Color(0xFFEDEDED) else Color(0xFF8F8F8F),
-                    modifier = Modifier.plainClick { look = choice }.padding(horizontal = 12.dp, vertical = 8.dp),
-                )
+                Swatch(choice, isChosen = choice == palette) { palette = choice }
             }
         }
     }
 }
 
 @Composable
-private fun Swatch(palette: Palette, look: Look, isChosen: Boolean, onChoose: () -> Unit) {
+private fun Swatch(palette: Palette, isChosen: Boolean, onChoose: () -> Unit) {
     val ring = if (isChosen) Color(0xFFEDEDED) else Color.Transparent
     Box(
         Modifier
-            .plainClick(onChoose)
+            .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onChoose)
             .border(1.5.dp, ring, RoundedCornerShape(10.dp))
             .padding(4.dp)
             .size(32.dp)
-            .gradient(palette, look, RoundedCornerShape(6.dp)),
+            .gradient(palette, RoundedCornerShape(6.dp)),
     )
 }
-
-@Composable
-private fun Modifier.plainClick(onClick: () -> Unit): Modifier =
-    clickable(remember { MutableInteractionSource() }, indication = null, onClick = onClick)
 
 @Composable
 private fun Label(
     text: String,
     size: Int,
     color: Color,
-    modifier: Modifier = Modifier,
     weight: FontWeight = FontWeight.Normal,
 ) {
     BasicText(
         text = text,
-        modifier = modifier,
         style = TextStyle(
             color = color,
             fontFamily = Geist,

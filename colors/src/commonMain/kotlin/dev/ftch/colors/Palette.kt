@@ -21,8 +21,7 @@ public class Palette(colors: List<Color>) {
     /** The same from plain numbers: `Palette(0xFF2C7DFF, 0xFF2CE0C8, 0xFFE6FBD0)`. */
     public constructor(vararg argb: Long) : this(argb.map(::Color))
 
-    /** The colors that this palette was made from. */
-    public val colors: List<Color> = colors.map { it.copy(alpha = 1f) }
+    internal val colors: List<Color> = colors.map { it.copy(alpha = 1f) }
 
     internal val ramp: Ramp by lazy(LazyThreadSafetyMode.PUBLICATION) { Ramp.of(this.colors) }
 
@@ -32,18 +31,17 @@ public class Palette(colors: List<Color>) {
         require(colors.size >= 2) { "A palette needs at least two colors, this one has ${colors.size}." }
     }
 
-    /** The color at [fraction] of the way from the first color to the last one, mixed in OKLab. */
-    public fun colorAt(fraction: Float): Color = Color(ramp.argbAt(fraction))
+    /** The color at [fraction] of the way from the first color to the last one. */
+    internal fun colorAt(fraction: Float): Color = Color(ramp.argbAt(fraction))
 
     /**
-     * The color for text and icons on a surface with this palette in the given [look].
+     * The color for text and icons on a surface with this palette.
      *
      * It reaches a contrast of at least 4.5:1 on every palette of this library. For your own palettes it is
      * the better one of black and white, so avoid palettes that go from very dark to very light.
      */
-    public fun contentColor(look: Look): Color = when (look) {
-        Look.Flow -> if (ramp.leastContrastWith(Ink) >= ramp.leastContrastWith(Color.White)) Ink else Color.White
-        Look.Dots, Look.Edge -> Paper
+    public val contentColor: Color by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        if (ramp.leastContrastWith(Ink) >= ramp.leastContrastWith(Color.White)) Ink else Color.White
     }
 
     override fun equals(other: Any?): Boolean = this === other || other is Palette && colors == other.colors
@@ -84,5 +82,16 @@ public class Palette(colors: List<Color>) {
     }
 }
 
-internal val Ink = Color(0xFF0A0A0A)
-internal val Paper = Color(0xFFFAFAFA)
+private val Ink = Color(0xFF0A0A0A)
+
+/** A color of the palette, as dark or light as it takes for 3:1 against black and against white. */
+private fun focusColorOf(palette: Palette): Color {
+    val (_, greenRed, blueYellow) = oklabOf(palette.colorAt(1 / 3f))
+    var low = 0f
+    var high = 1f
+    repeat(12) {
+        val middle = (low + high) / 2
+        if (luminance(Color(oklabToArgb(middle, greenRed, blueYellow))) < 0.19f) low = middle else high = middle
+    }
+    return Color(oklabToArgb(high, greenRed, blueYellow))
+}

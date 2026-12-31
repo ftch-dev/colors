@@ -14,14 +14,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import dev.ftch.colors.GradientButton
-import dev.ftch.colors.Look
 import dev.ftch.colors.Palette
 import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ColorType
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.ImageInfo
 import java.io.File
-import kotlin.math.roundToInt
 
 private const val WIDTH = 480
 private const val HEIGHT = 270
@@ -56,7 +54,7 @@ private fun handAt(second: Float): Offset {
 }
 
 /** Six seconds of a pointer that visits the button, 60 frames each. Needs ffmpeg. */
-fun video(look: Look, palette: Palette, file: File, ffmpeg: List<String>, stills: Map<Float, File> = emptyMap()) {
+fun video(palette: Palette, file: File, ffmpeg: List<String>) {
     var hand by mutableStateOf(Offset(-50f, -50f))
     var isDown by mutableStateOf(false)
     file.parentFile.mkdirs()
@@ -76,7 +74,7 @@ fun video(look: Look, palette: Palette, file: File, ffmpeg: List<String>, stills
             },
             contentAlignment = Alignment.Center,
         ) {
-            GradientButton({}, Modifier.size(240.dp, 44.dp), palette = palette, look = look) {
+            GradientButton({}, Modifier.size(240.dp, 44.dp), palette = palette) {
                 Text("Continue", style = TextStyle(fontFamily = Geist))
             }
         }
@@ -101,7 +99,6 @@ fun video(look: Look, palette: Palette, file: File, ffmpeg: List<String>, stills
                 it.frame().use { image ->
                     image.readPixels(bitmap, 0, 0)
                     stream.write(bitmap.readPixels()!!)
-                    stills.entries.firstOrNull { still -> (still.key * 60).roundToInt() == index }?.let { still -> image.save(still.value) }
                 }
             }
         }

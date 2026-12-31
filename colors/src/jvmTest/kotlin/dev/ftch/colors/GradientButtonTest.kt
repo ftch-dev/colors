@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -31,27 +32,16 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-private const val BUTTON_WIDTH = 160
-private const val LABEL_WIDTH = 64
-private const val LABEL_HEIGHT = 20
-
 class GradientButtonTest {
     /** What lies behind the label has to leave it readable, whatever the pointer does. */
     @Test
     fun labelStaysReadableInEveryState() {
-        for (look in Look.entries) for ((name, palette) in allPalettes) {
-            val text = luminance(palette.contentColor(look))
-            Scene(200, 84) {
-                Box(Modifier.fillMaxSize().background(Color.Black).padding(20.dp)) {
-                    GradientButton({}, Modifier.size(BUTTON_WIDTH.dp, 44.dp), palette = palette, look = look) {
-                        Spacer(Modifier.size(LABEL_WIDTH.dp, LABEL_HEIGHT.dp))
-                    }
-                }
-            }.use { scene ->
+        for ((name, palette) in allPalettes) {
+            val text = luminance(palette.contentColor)
+            buttonWith(palette, Color.Black) { Spacer(Modifier.size(64.dp, 20.dp)) }.use { scene ->
                 fun check(state: String, picture: Picture) {
-                    // One pixel less on each side, where a pressed button has already ended.
-                    val least = picture.area(69f, 33f, 131f, 51f).minOf { contrast(luminance(it), text) }
-                    assertTrue(least >= 4.5f, "$look on $name, $state: $least")
+                    val least = picture.behindLabel().minOf { contrast(luminance(it), text) }
+                    assertTrue(least >= 4.5f, "$name, $state: $least")
                 }
                 check("rest", scene.run(1f))
                 scene.send(PointerEventType.Move, 75f, 38f)
@@ -67,47 +57,71 @@ class GradientButtonTest {
         }
     }
 
+    /** Label and surface both fade into the page, so the page counts. */
+    @Test
+    fun labelOfADisabledButtonStaysReadable() {
+        for (page in listOf(Color.Black, Color.White)) for ((name, palette) in allPalettes) {
+            val surface = buttonWith(palette, page, enabled = false) { Spacer(Modifier.size(64.dp, 20.dp)) }
+                .use { it.run(1f).behindLabel() }
+            val text = buttonWith(palette, page, enabled = false) {
+                Box(Modifier.size(64.dp, 20.dp).background(contentColor))
+            }.use { it.run(1f).at(100f, 42f) }
+            val least = surface.minOf { contrast(luminance(it), luminance(text)) }
+            assertTrue(least >= 4.5f, "$name on $page: $least")
+        }
+    }
+
+    private fun buttonWith(
+        palette: Palette,
+        page: Color,
+        enabled: Boolean = true,
+        content: @Composable GradientButtonScope.() -> Unit,
+    ) = Scene(200, 84) {
+        Box(Modifier.fillMaxSize().background(page).padding(20.dp)) {
+            GradientButton({}, Modifier.size(160.dp, 44.dp), enabled, palette, content = content)
+        }
+    }
+
+    /** One pixel less on each side, where a pressed button has already ended. */
+    private fun Picture.behindLabel() = area(69f, 33f, 131f, 51f)
+
     @Test
     fun movesWithoutComposingAgain() {
-        for (look in Look.entries) {
-            var compositions = 0
-            Scene(200, 84) {
-                GradientButton({}, look = look) {
-                    compositions++
-                    Text("Continue")
-                }
-            }.use { scene ->
-                val before = scene.run(0.5f)
-                val composed = compositions
-                scene.send(PointerEventType.Move, 20f, 20f)
-                val after = scene.run(1f)
-                assertFalse(after.sameAs(before), "$look doesn't move")
-                assertEquals(composed, compositions, "$look")
+        var compositions = 0
+        Scene(200, 84) {
+            GradientButton({}) {
+                compositions++
+                Text("Continue")
             }
+        }.use { scene ->
+            val before = scene.run(0.5f)
+            val composed = compositions
+            scene.send(PointerEventType.Move, 20f, 20f)
+            val after = scene.run(1f)
+            assertFalse(after.sameAs(before), "It doesn't move")
+            assertEquals(composed, compositions)
         }
     }
 
     @Test
     fun restsWhileItCannotBeSeen() {
-        for (look in Look.entries) {
-            val scroll = ScrollState(0)
-            var draws = 0
-            Scene(200, 100) {
-                Column(Modifier.verticalScroll(scroll)) {
-                    Box(Modifier.drawBehind { draws++ }.size(120.dp, 60.dp).gradient(look = look))
-                    Spacer(Modifier.height(400.dp))
-                }
-            }.use { scene ->
-                scene.run(0.5f)
-                val seen = scene.drawsWithin(1f) { draws }
-                assertTrue(seen in 15..45, "$look draws $seen times a second at rest")
-                scroll.scrollBy(300)
-                scene.run(0.5f)
-                assertEquals(0, scene.drawsWithin(1f) { draws }, "$look goes on out of sight")
-                scroll.scrollBy(-300)
-                scene.run(0.5f)
-                assertTrue(scene.drawsWithin(1f) { draws } > 15, "$look doesn't wake up")
+        val scroll = ScrollState(0)
+        var draws = 0
+        Scene(200, 100) {
+            Column(Modifier.verticalScroll(scroll)) {
+                Box(Modifier.drawBehind { draws++ }.size(120.dp, 60.dp).gradient())
+                Spacer(Modifier.height(400.dp))
             }
+        }.use { scene ->
+            scene.run(0.5f)
+            val seen = scene.drawsWithin(1f) { draws }
+            assertTrue(seen in 15..45, "It draws $seen times a second at rest")
+            scroll.scrollBy(300)
+            scene.run(0.5f)
+            assertEquals(0, scene.drawsWithin(1f) { draws }, "It goes on out of sight")
+            scroll.scrollBy(-300)
+            scene.run(0.5f)
+            assertTrue(scene.drawsWithin(1f) { draws } > 15, "It doesn't wake up")
         }
     }
 
@@ -126,19 +140,22 @@ class GradientButtonTest {
         val lessMotion = object : MotionDurationScale {
             override val scaleFactor = 0f
         }
-        for (look in Look.entries) {
-            Scene(200, 84, lessMotion) {
-                GradientButton({}, look = look) { Text("Continue") }
-            }.use { scene ->
-                val before = scene.run(0.5f)
-                assertTrue(before.sameAs(scene.run(1f)), "$look moves")
-                assertFalse(scene.isBusy, "$look asks for frames")
-                // The answer to the pointer stays, without a way to it.
-                scene.send(PointerEventType.Move, 20f, 20f)
-                val hovered = scene.run(0.05f)
-                assertFalse(before.sameAs(hovered), "$look ignores the pointer")
-                assertTrue(hovered.sameAs(scene.run(0.5f)), "$look moves under the pointer")
-            }
+        var palette by mutableStateOf(Palette.Lagoon)
+        Scene(200, 84, lessMotion) {
+            GradientButton({}, palette = palette) { Text("Continue") }
+        }.use { scene ->
+            val before = scene.run(0.5f)
+            assertTrue(before.sameAs(scene.run(1f)), "It moves")
+            assertFalse(scene.isBusy, "It asks for frames")
+            // Every answer stays, without a way to it.
+            scene.send(PointerEventType.Move, 20f, 20f)
+            val hovered = scene.run(0.05f)
+            assertFalse(before.sameAs(hovered), "It ignores the pointer")
+            assertTrue(hovered.sameAs(scene.run(0.5f)), "It moves under the pointer")
+            palette = Palette.Ember
+            val warm = scene.run(0.1f)
+            assertTrue(warm.at(4f, 22f).red > warm.at(4f, 22f).blue, "It keeps the old palette")
+            assertTrue(warm.sameAs(scene.run(0.5f)), "It fades to the new palette")
         }
     }
 
@@ -195,14 +212,15 @@ class GradientButtonTest {
             lineTo(0f, size.height)
             close()
         }
-        for (look in Look.entries) for (shape in listOf(RectangleShape, CircleShape, CutCornerShape(12.dp), drop)) {
+        for (shape in listOf(RectangleShape, CircleShape, CutCornerShape(12.dp), drop)) {
             for (size in listOf(0, 1, 7, 60)) {
-                Scene(80, 80) { Box(Modifier.size(size.dp).gradient(look = look, shape = shape)) }.use { scene ->
+                Scene(80, 80) { Box(Modifier.size(size.dp).gradient(shape = shape)) }.use { scene ->
                     scene.run(0.1f)
                     scene.send(PointerEventType.Move, size / 2f, size / 2f)
                     val picture = scene.run(0.3f)
-                    if (size == 60) assertTrue(picture.area(0f, 0f, 60f, 60f).any { it.alpha > 0.9f }, "$look in $shape")
-                    if (shape !== RectangleShape && size == 60) assertEquals(0f, picture.at(0.2f, 0.2f).alpha, "$look in $shape")
+                    if (size < 60) return@use
+                    assertTrue(picture.at(30f, 45f).alpha > 0.9f, "$shape")
+                    if (shape !== RectangleShape) assertEquals(0f, picture.at(0.2f, 0.2f).alpha, "$shape")
                 }
             }
         }

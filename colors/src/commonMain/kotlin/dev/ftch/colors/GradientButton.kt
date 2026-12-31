@@ -3,7 +3,6 @@ package dev.ftch.colors
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -17,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -38,7 +36,6 @@ import androidx.compose.ui.unit.sp
  * @param modifier applied to the button itself.
  * @param enabled whether it can be clicked. Otherwise it loses its colors and holds still.
  * @param palette the colors.
- * @param look how the colors are drawn.
  * @param shape the shape of the button.
  * @param contentPadding the space between the border and the content.
  * @param interactionSource what happens to the button, if you want to follow it.
@@ -50,29 +47,22 @@ public fun GradientButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     palette: Palette = Palette.Default,
-    look: Look = Look.Flow,
     shape: Shape = DefaultShape,
     contentPadding: PaddingValues = PaddingValues(horizontal = 24.dp, vertical = 10.dp),
     interactionSource: MutableInteractionSource? = null,
     content: @Composable GradientButtonScope.() -> Unit,
 ) {
     val interactions = interactionSource ?: remember { MutableInteractionSource() }
-    val label = remember { LabelPlace() }
-    Box(
+    Row(
         modifier = modifier
             .defaultMinSize(minWidth = 64.dp, minHeight = 44.dp)
-            .then(GradientElement(palette, look, shape, enabled, interactions, label))
+            .gradient(palette, shape, enabled, interactions)
             .clickable(interactions, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(contentPadding),
-        contentAlignment = Alignment.Center,
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier.onPlaced { label.coordinates = it },
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            GradientButtonScope(this, palette.contentColor(look)).content()
-        }
+        GradientButtonScope(this, palette.contentColor).content()
     }
 }
 

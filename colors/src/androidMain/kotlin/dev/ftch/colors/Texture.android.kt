@@ -7,9 +7,6 @@ import android.graphics.Shader.TileMode
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Paint
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathFillType
-import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawOutline
 
 internal actual class Texture actual constructor(
@@ -24,8 +21,6 @@ internal actual class Texture actual constructor(
     private val matrix = Matrix()
     private val paint = Paint()
     private var next = 0
-    private var hole: Outline? = null
-    private var ring = Path()
 
     actual fun update(scale: Float) {
         val bitmap = bitmaps[next]
@@ -41,18 +36,7 @@ internal actual class Texture actual constructor(
         }
     }
 
-    actual fun draw(canvas: Canvas, outline: Outline, hole: Outline?) {
-        if (hole == null) return canvas.drawOutline(outline, paint)
-        if (hole !== this.hole) {
-            this.hole = hole
-            ring = Path().apply {
-                fillType = PathFillType.EvenOdd
-                addOutline(outline)
-                addOutline(hole)
-            }
-        }
-        canvas.drawPath(ring, paint)
-    }
+    actual fun draw(canvas: Canvas, outline: Outline) = canvas.drawOutline(outline, paint)
 }
 
 // "Remove animations" reaches Compose as a MotionDurationScale of 0.
