@@ -1,12 +1,12 @@
 @file:OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
 
+import org.jetbrains.compose.ComposePlugin
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.compose)
     alias(libs.plugins.android.library)
 }
 
@@ -51,7 +51,7 @@ kotlin {
             implementation(kotlin("stdlib", libs.versions.kotlin.get()))
         }
         jvmTest.dependencies {
-            implementation(compose.desktop.currentOs)
+            implementation(ComposePlugin.DesktopDependencies.currentOs)
             implementation(libs.coroutines.test)
         }
 
