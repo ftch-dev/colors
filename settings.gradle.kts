@@ -13,6 +13,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "colors"
+rootProject.name = "playground"
 
 include(":colors", ":sample")
