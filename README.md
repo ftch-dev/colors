@@ -1,4 +1,4 @@
-# <img src="docs/logo.svg" width="32" align="absmiddle" alt="ftch.dev"> playground
+# <img src="docs/logo.svg" width="32" align="absmiddle" alt="ftch.dev"> colors
 
 A real library to try [ftch.dev](https://ftch.dev) with: moving gradients for Compose Multiplatform, on Android,
 iOS, desktop and the web.
@@ -12,9 +12,6 @@ You can see what ftch.dev does without a library of your own, and without an acc
 ```sh
 ftch add @ftch/colors
 ```
-
-The page `ftch.dev/try` goes on from there with pictures: switch to a pull request with other colors, and back to
-the release. A daily test runs the same steps against the real service.
 
 ## The library
 
