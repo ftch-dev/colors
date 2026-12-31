@@ -43,7 +43,8 @@ val brand = Palette(0xFF17B8B0, 0xFFFFDC8C, 0xFFFF7D5C)
 - It runs on Android 7 (API 24) and newer, on the desktop, on iOS and in the browser (Wasm).
 - It needs Compose Foundation and nothing else.
 - A frame only draws. Nothing is composed or laid out again.
-- It rests while nobody can see it, and holds still if the system asks for less motion.
+- It rests while nobody can see it.
+- It holds still if Android, iOS or the browser asks for less motion. Java can't read that setting on macOS and Windows.
 
 ## Try it
 
