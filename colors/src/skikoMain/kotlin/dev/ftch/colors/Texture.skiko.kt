@@ -6,18 +6,16 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.asSkiaPath
 import androidx.compose.ui.graphics.skiaCanvas
+import org.jetbrains.skia.ClipMode
 import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ColorSpace
 import org.jetbrains.skia.ColorType
-import org.jetbrains.skia.FilterTileMode
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.ImageInfo
-import org.jetbrains.skia.Matrix33
-import org.jetbrains.skia.Paint
-import org.jetbrains.skia.PaintMode
+import org.jetbrains.skia.Rect
 import org.jetbrains.skia.SamplingMode
 
-// Draws with Skia itself, because Compose's own wrapper of a shader changes from version to version.
+// Uses no shader and no matrix: both changed in Compose 1.13, and the library has to run on older and newer versions.
 internal actual class Texture actual constructor(
     actual val width: Int,
     actual val height: Int,
@@ -26,9 +24,10 @@ internal actual class Texture actual constructor(
     actual val pixels = IntArray(width * height)
     private val bytes = ByteArray(pixels.size * 4)
     private val info = ImageInfo(width, height, ColorType.BGRA_8888, ColorAlphaType.UNPREMUL, ColorSpace.sRGB)
-    private val paint = Paint().apply { isAntiAlias = true }
-    private var outline: Outline? = null
-    private var path = Path()
+    private val area = PathCache()
+    private val free = PathCache()
+    private var image: Image? = null
+    private var scale = 1f
 
     actual fun update(scale: Float) {
         for (index in pixels.indices) {
@@ -38,27 +37,44 @@ internal actual class Texture actual constructor(
             bytes[index * 4 + 2] = (color shr 16).toByte()
             bytes[index * 4 + 3] = (color ushr 24).toByte()
         }
-        val image = Image.makeRaster(info, bytes, width * 4)
-        val shader = if (repeats) {
-            image.makeShader(FilterTileMode.REPEAT, FilterTileMode.REPEAT, SamplingMode.DEFAULT, null)
-        } else {
-            val offset = -0.5f * scale
-            val matrix = Matrix33(scale, 0f, offset, 0f, scale, offset, 0f, 0f, 1f)
-            image.makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, SamplingMode.LINEAR, matrix)
-        }
-        paint.shader = shader
-        // The paint keeps what it needs. Waiting for the garbage collector would pile up one picture per frame.
-        shader.close()
-        image.close()
+        image?.close()
+        image = Image.makeRaster(info, bytes, width * 4)
+        this.scale = scale
     }
 
-    actual fun draw(canvas: Canvas, outline: Outline, lineWidth: Float) {
-        if (outline !== this.outline) {
-            this.outline = outline
-            path = Path().apply { addOutline(outline) }
+    actual fun draw(canvas: Canvas, outline: Outline, hole: Outline?) {
+        val image = image ?: return
+        val skia = canvas.skiaCanvas
+        skia.save()
+        skia.clipPath(area.pathOf(outline).asSkiaPath(), ClipMode.INTERSECT, true)
+        if (hole != null) skia.clipPath(free.pathOf(hole).asSkiaPath(), ClipMode.DIFFERENCE, true)
+        val source = Rect.makeWH(width.toFloat(), height.toFloat())
+        if (repeats) {
+            for (row in 0..(outline.bounds.bottom / height).toInt()) {
+                for (column in 0..(outline.bounds.right / width).toInt()) {
+                    val tile = source.offset(column * width.toFloat(), row * height.toFloat())
+                    skia.drawImageRect(image, source, tile, SamplingMode.DEFAULT, null, true)
+                }
+            }
+        } else {
+            val start = -0.5f * scale
+            val whole = Rect.makeXYWH(start, start, width * scale, height * scale)
+            skia.drawImageRect(image, source, whole, SamplingMode.LINEAR, null, true)
         }
-        paint.mode = if (lineWidth > 0f) PaintMode.STROKE else PaintMode.FILL
-        paint.strokeWidth = lineWidth
-        canvas.skiaCanvas.drawPath(path.asSkiaPath(), paint)
+        skia.restore()
+    }
+
+    /** The path of the last outline, which is the same one for many frames. */
+    private class PathCache {
+        private var outline: Outline? = null
+        private var path = Path()
+
+        fun pathOf(outline: Outline): Path {
+            if (outline !== this.outline) {
+                this.outline = outline
+                path = Path().apply { addOutline(outline) }
+            }
+            return path
+        }
     }
 }

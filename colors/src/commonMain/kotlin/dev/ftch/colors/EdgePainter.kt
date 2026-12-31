@@ -13,12 +13,11 @@ import kotlin.math.min
 /** A dark surface with the palette along its border. A light runs there slowly, and comes to the pointer. */
 internal class EdgePainter : Painter {
     private var step = 1f
-    private var line = 1f
     private lateinit var border: Texture
     private lateinit var sheen: Texture
     private lateinit var places: FloatArray
     private lateinit var depths: FloatArray
-    private lateinit var rim: Outline
+    private lateinit var inside: Outline
     private val grain by lazy(LazyThreadSafetyMode.NONE) { grain(strength = 3) }
 
     override fun resize(stage: Stage) {
@@ -35,8 +34,7 @@ internal class EdgePainter : Painter {
             places[index] = stage.contour.place
             depths[index] = max(0f, stage.contour.depth)
         }
-        line = stage.dp(1.5f)
-        rim = stage.outlineInside(line / 2)
+        inside = stage.outlineInside(stage.dp(1.5f))
     }
 
     override fun step(stage: Stage, seconds: Float) {
@@ -82,7 +80,7 @@ internal class EdgePainter : Painter {
                 sheen.draw(canvas, stage.outline)
                 grain.draw(canvas, stage.outline)
             }
-            border.draw(canvas, rim, line)
+            border.draw(canvas, stage.outline, hole = inside)
         }
     }
 }

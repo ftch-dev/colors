@@ -18,8 +18,8 @@ internal expect class Texture(width: Int, height: Int, repeats: Boolean = false)
     /** Takes over the [pixels]. The middle of the first one lies at 0, 0 and the next one [scale] further. */
     fun update(scale: Float)
 
-    /** Fills [outline], or draws a line of [lineWidth] along it. */
-    fun draw(canvas: Canvas, outline: Outline, lineWidth: Float = 0f)
+    /** Fills [outline] and leaves [hole] free. */
+    fun draw(canvas: Canvas, outline: Outline, hole: Outline? = null)
 }
 
 /** Whether the system asks for less motion in a way that Compose doesn't know about. */
