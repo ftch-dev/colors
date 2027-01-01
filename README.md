@@ -13,6 +13,14 @@ You can see what ftch.dev does without a library of your own, and without an acc
 ftch add @ftch/colors
 ```
 
+If you have no app at hand, take the small desktop app in [`sample`](sample). It has the library from ftch.dev already:
+
+```sh
+git clone https://github.com/ftch-dev/colors
+cd colors/sample
+./gradlew run
+```
+
 ## The library
 
 ```kotlin
@@ -52,7 +60,6 @@ val Harbor = Palette(0xFF2C7DFF, 0xFF2CE0C8, 0xFFE6FBD0)
 It needs Java 17 or newer.
 
 ```sh
-./gradlew :sample:run
 ./gradlew :colors:jvmTest
 ```
 
