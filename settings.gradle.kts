@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "playground"
 
-include(":colors", ":sample")
+include(":colors")
