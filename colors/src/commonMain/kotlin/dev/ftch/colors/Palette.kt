@@ -72,7 +72,7 @@ public class Palette(colors: List<Color>) {
         /** Steel, silver, white. */
         public val Frost: Palette = Palette(0xFF8A95A5, 0xFFBCC6D2, 0xFFE6EBF0, 0xFFFFFFFF)
 
-        public val Default: Palette = Lagoon
+        public val Default: Palette = Ember
     }
 }
 
